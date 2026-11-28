@@ -45,22 +45,25 @@ bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
 
 点击上方 **Deploy to Cloudflare Workers** 按钮，用已登录的 GitHub + Cloudflare 账号授权即可。
 
-也可在 [Cloudflare Dashboard](https://dash.cloudflare.com/) → Workers → Create → Connect Git → 选择本仓库，构建设置：
+也可在 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Connect to Git** → 选择本仓库：
 
 | 项 | 值 |
 | --- | --- |
-| Build command | `npm run cf:build` |
+| Build command | `npx opennextjs-cloudflare build` |
 | Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
 
-部署后请在 Workers 设置环境变量：
+部署后在 Workers **Settings → Variables** 添加：
 
-- `AUTH_SECRET`：随机长字符串
-- `CRON_SECRET`：随机字符串（给每分钟 Cron 调 `/api/cron/tick`）
+- `AUTH_SECRET`：随机长字符串  
+- `CRON_SECRET`：随机字符串（保护 `/api/cron/tick`）
 
 `wrangler.jsonc` 已配置每分钟 Cron。Cloudflare **无法常驻出站 WebSocket**，因此：
 
-- ✅ 价格触及监控可用（分钟级检查）
-- ⚠️ 秒级插针请用 **宝塔/VPS Node 版**
+- ✅ 价格触及监控可用（约每分钟检查）
+- ⚠️ 秒级插针请用 **宝塔 / VPS Node 版**
+
+可选：把 `deploy/github-workflows/*.yml` 拷到 `.github/workflows/`（需 GitHub token 具备 `workflow` 权限）做自动部署。
 
 ---
 
