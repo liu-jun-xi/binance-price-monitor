@@ -45,13 +45,17 @@ bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
 
 点击上方 **Deploy to Cloudflare Workers** 按钮，用已登录的 GitHub + Cloudflare 账号授权即可。
 
-也可在 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Connect to Git** → 选择本仓库：
+也可在 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Connect to Git** → 选择本仓库。
+
+**构建设置务必填（否则默认 `npm ci` 容易失败）：**
 
 | 项 | 值 |
 | --- | --- |
+| Install command | `npm install` |
 | Build command | `npx opennextjs-cloudflare build` |
 | Deploy command | `npx wrangler deploy` |
 | Root directory | `/` |
+| Node.js version | `20` |
 
 部署后在 Workers **Settings → Variables** 添加：
 
