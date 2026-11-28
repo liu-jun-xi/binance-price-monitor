@@ -111,19 +111,58 @@ EOF
   mkdir -p data
 }
 
+ensure_swap() {
+  local mem_kb
+  mem_kb="$(awk '/MemTotal/ {print $2}' /proc/meminfo)"
+  # 内存小于 2G 时自动加 2G swap，避免 npm/next 把机器打挂
+  if [[ "${mem_kb}" -lt 2000000 ]]; then
+    if ! swapon --show | grep -q .; then
+      log "内存较小 (${mem_kb}KB)，创建 2G swap ..."
+      fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048
+      chmod 600 /swapfile
+      mkswap /swapfile
+      swapon /swapfile
+      grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    else
+      log "已存在 swap，跳过"
+    fi
+  fi
+}
+
+strip_cloudflare_deps() {
+  # 宝塔/Node 部署不需要 wrangler / OpenNext（体积大、易撑爆小内存 VPS）
+  log "移除 Cloudflare 专用依赖（仅服务器安装）..."
+  node <<'NODE'
+const fs = require('fs');
+const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const drop = ['wrangler', '@opennextjs/cloudflare', '@eslint/eslintrc', 'eslint', 'eslint-config-next'];
+for (const key of ['dependencies', 'devDependencies']) {
+  if (!p[key]) continue;
+  for (const name of drop) delete p[key][name];
+}
+fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+NODE
+}
+
 build_and_start() {
   cd "${APP_DIR}"
-  log "安装依赖 ..."
-  npm install --omit=dev
+  ensure_swap
+  strip_cloudflare_deps
 
-  # 构建仍需要部分 dev 依赖（typescript 等），完整装一次更稳
-  npm install
+  export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=768}"
+  export npm_config_audit=false
+  export npm_config_fund=false
+  export npm_config_update_notifier=false
+
+  log "安装依赖（单次，轻量）..."
+  # 只需构建所需包；不要二次全量 npm install
+  npm install --no-audit --no-fund --no-update-notifier
+
   log "构建生产包 ..."
   npm run build
 
   log "使用 PM2 启动 ..."
   cp -f deploy/baota/ecosystem.config.cjs ./ecosystem.config.cjs
-  # 替换端口
   sed -i "s/16357/${APP_PORT}/g" ecosystem.config.cjs || true
 
   pm2 delete "${APP_NAME}" >/dev/null 2>&1 || true
