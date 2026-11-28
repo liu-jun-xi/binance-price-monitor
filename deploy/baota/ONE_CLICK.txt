@@ -1,0 +1,14 @@
+========== 宝塔 / Ubuntu 一键部署 ==========
+
+【在线安装】SSH/宝塔终端执行：
+
+curl -fsSL https://raw.githubusercontent.com/liu-jun-xi/binance-price-monitor/main/deploy/baota/install.sh | bash
+
+【离线 zip】上传 binance-price-monitor-baota.zip 后：
+
+bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
+
+然后：宝塔 → 网站 → 反向代理 → http://127.0.0.1:3000
+
+默认账号安装成功后会打印在终端（登录页不显示）。
+==========================================

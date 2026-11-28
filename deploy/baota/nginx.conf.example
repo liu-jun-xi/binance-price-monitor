@@ -1,0 +1,21 @@
+# 宝塔 → 网站 → 设置 → 配置文件 参考（反代到本机 Next）
+# 把 your-domain.com 换成你的域名
+
+server {
+    listen 80;
+    server_name your-domain.com;
+    # 若已开启 SSL，宝塔会自动加 443 段
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+        proxy_buffering off;
+    }
+}
