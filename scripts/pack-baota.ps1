@@ -11,19 +11,17 @@ if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Path $inner | Out-Null
 
 $excludeDirs = @("node_modules", ".next", ".git", "data", ".cursor", "agent-transcripts", ".open-next", ".wrangler")
-$excludeFiles = @(".env.local", ".env", "*.db", "*.zip", "package-lock.json")
+$excludeNames = @(".env.local", ".env", "package-lock.json")
 
 Get-ChildItem -Path $root -Force | ForEach-Object {
   if ($_.PSIsContainer -and $excludeDirs -contains $_.Name) { return }
   if (-not $_.PSIsContainer) {
-    foreach ($pat in $excludeFiles) {
-      if ($_.Name -like $pat) { return }
-    }
+    if ($excludeNames -contains $_.Name) { return }
+    if ($_.Extension -eq ".zip" -or $_.Extension -eq ".db") { return }
   }
   Copy-Item -Path $_.FullName -Destination (Join-Path $inner $_.Name) -Recurse -Force
 }
 
-# 用精简 package 覆盖（不含 wrangler / OpenNext）
 $baotaPkg = Join-Path $inner "deploy\baota\package.baota.json"
 if (Test-Path $baotaPkg) {
   Copy-Item -Force $baotaPkg (Join-Path $inner "package.json")
@@ -32,17 +30,20 @@ if (Test-Path $baotaPkg) {
 New-Item -ItemType Directory -Path (Join-Path $inner "data") -Force | Out-Null
 Set-Content -Path (Join-Path $inner "data\.gitkeep") -Value ""
 
-# 写入说明
-@(
-  "1. 上传本 zip 到服务器，例如 /tmp/"
-  "2. 执行："
-  "   rm -rf /www/wwwroot/biance-price-monitor"
-  "   mkdir -p /www/wwwroot/biance-price-monitor"
-  "   unzip -o /tmp/binance-price-monitor-baota.zip -d /tmp/bpm-unpack"
-  "   cp -a /tmp/bpm-unpack/binance-price-monitor/. /www/wwwroot/biance-price-monitor/"
-  "   cd /www/wwwroot/biance-price-monitor && APP_PORT=16357 bash deploy/baota/install-local.sh"
-  "3. 宝塔反代到 http://127.0.0.1:16357"
-) | Set-Content -Encoding UTF8 (Join-Path $inner "INSTALL.txt")
+$installTxt = @"
+1. Upload this zip to server /tmp/binance-price-monitor-baota.zip
+2. Run:
+
+rm -rf /www/wwwroot/biance-price-monitor /tmp/bpm-unpack
+mkdir -p /www/wwwroot/biance-price-monitor /tmp/bpm-unpack
+unzip -o /tmp/binance-price-monitor-baota.zip -d /tmp/bpm-unpack
+cp -a /tmp/bpm-unpack/binance-price-monitor/. /www/wwwroot/biance-price-monitor/
+cd /www/wwwroot/biance-price-monitor
+APP_PORT=16357 bash deploy/baota/install-local.sh
+
+3. Reverse proxy to http://127.0.0.1:16357
+"@
+Set-Content -Path (Join-Path $inner "INSTALL.txt") -Value $installTxt -Encoding UTF8
 
 if (Test-Path $outZip) { Remove-Item -Force $outZip }
 
@@ -69,4 +70,5 @@ finally {
 
 Remove-Item -Recurse -Force $stage
 Write-Host "OK: $outZip"
-Write-Host ("Size: {0:N1} MB" -f ((Get-Item $outZip).Length / 1MB))
+$sizeMb = [math]::Round((Get-Item $outZip).Length / 1MB, 1)
+Write-Host "Size: $sizeMb MB"
