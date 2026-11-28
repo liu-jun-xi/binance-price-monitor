@@ -1,14 +1,16 @@
-========== 宝塔 / Ubuntu 一键部署 ==========
+========== 纯 ZIP 离线安装（推荐，不走 Cloudflare / 不拉 GitHub 代码）==========
 
-【在线安装】SSH/宝塔终端执行：
+1) 把桌面的 binance-price-monitor-baota.zip 上传到服务器 /tmp/
 
-curl -fsSL https://raw.githubusercontent.com/liu-jun-xi/binance-price-monitor/main/deploy/baota/install.sh | bash
+2) SSH/宝塔终端执行：
 
-【离线 zip】上传 binance-price-monitor-baota.zip 后：
+rm -rf /www/wwwroot/biance-price-monitor /tmp/bpm-unpack
+mkdir -p /www/wwwroot/biance-price-monitor /tmp/bpm-unpack
+unzip -o /tmp/binance-price-monitor-baota.zip -d /tmp/bpm-unpack
+cp -a /tmp/bpm-unpack/binance-price-monitor/. /www/wwwroot/biance-price-monitor/
+cd /www/wwwroot/biance-price-monitor && APP_PORT=16357 bash deploy/baota/install-local.sh
 
-bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
+3) 宝塔反向代理到：http://127.0.0.1:16357
 
-然后：宝塔 → 网站 → 反向代理 → http://127.0.0.1:16357
-
-默认账号安装成功后会打印在终端（登录页不显示）。
-==========================================
+说明：此 zip 已去掉 wrangler/OpenNext，安装更轻，不易把小内存机器打挂。
+===============================================================================
