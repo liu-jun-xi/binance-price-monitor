@@ -8,7 +8,7 @@ curl -fsSL https://raw.githubusercontent.com/liu-jun-xi/binance-price-monitor/ma
 
 bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
 
-然后：宝塔 → 网站 → 反向代理 → http://127.0.0.1:3000
+然后：宝塔 → 网站 → 反向代理 → http://127.0.0.1:16357
 
 默认账号安装成功后会打印在终端（登录页不显示）。
 ==========================================

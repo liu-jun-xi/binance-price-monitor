@@ -9,7 +9,7 @@ set -euo pipefail
 
 APP_NAME="binance-price-monitor"
 APP_DIR="${APP_DIR:-/www/wwwroot/${APP_NAME}}"
-APP_PORT="${APP_PORT:-3000}"
+APP_PORT="${APP_PORT:-16357}"
 REPO_URL="${REPO_URL:-https://github.com/liu-jun-xi/binance-price-monitor.git}"
 ZIP_PATH="${1:-}"
 
@@ -124,7 +124,7 @@ build_and_start() {
   log "使用 PM2 启动 ..."
   cp -f deploy/baota/ecosystem.config.cjs ./ecosystem.config.cjs
   # 替换端口
-  sed -i "s/3000/${APP_PORT}/g" ecosystem.config.cjs || true
+  sed -i "s/16357/${APP_PORT}/g" ecosystem.config.cjs || true
 
   pm2 delete "${APP_NAME}" >/dev/null 2>&1 || true
   PORT="${APP_PORT}" pm2 start ecosystem.config.cjs

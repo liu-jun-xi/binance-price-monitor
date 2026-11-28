@@ -11,7 +11,7 @@ curl -fsSL https://raw.githubusercontent.com/liu-jun-xi/binance-price-monitor/ma
 自定义目录 / 端口：
 
 ```bash
-APP_DIR=/www/wwwroot/binance-monitor APP_PORT=3000 \
+APP_DIR=/www/wwwroot/binance-monitor APP_PORT=16357 \
   bash -c 'curl -fsSL https://raw.githubusercontent.com/liu-jun-xi/binance-price-monitor/main/deploy/baota/install.sh | bash'
 ```
 
@@ -37,7 +37,7 @@ bash deploy/baota/install.sh
 ## 宝塔面板后续
 
 1. **软件商店**确认已有 Nginx（或用脚本装的 Node + PM2 即可）
-2. **网站 → 添加站点** → 设置 → **反向代理** → 目标 `http://127.0.0.1:3000`
+2. **网站 → 添加站点** → 设置 → **反向代理** → 目标 `http://127.0.0.1:16357`
 3. 可参考 `nginx.conf.example`
 4. 申请 SSL 证书
 

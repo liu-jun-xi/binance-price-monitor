@@ -37,7 +37,7 @@ bash deploy/baota/install.sh /root/binance-price-monitor-baota.zip
 
 详细说明见 [`deploy/baota/README.md`](deploy/baota/README.md)。
 
-安装后把域名 **反向代理** 到 `http://127.0.0.1:3000`。
+安装后把域名 **反向代理** 到 `http://127.0.0.1:16357`。
 
 ---
 
